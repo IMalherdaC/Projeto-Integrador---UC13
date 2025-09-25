@@ -1,0 +1,269 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.util.Date" %>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo Educativo - Formação de Palavras</title>
+    
+    <!-- CSS do jogo educativo -->
+    <link rel="stylesheet" href="css/educational_app.css">
+    
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" 
+    href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+    <!-- ===== PLAYER DE MÚSICA NO CABEÇALHO ===== -->
+    <div class="music-player-header">
+        <button id="musicPlayerToggle" class="music-toggle-btn" title="Player de Música">
+            <i class="fas fa-music"></i>
+        </button>
+        
+        <div id="musicPlayerControls" class="music-controls">
+            <button id="prevTrack" class="music-btn" title="Música Anterior">
+                <i class="fas fa-step-backward"></i>
+            </button>
+            
+            <button id="playPauseBtn" class="music-btn play-pause" title="Play/Pause">
+                <i class="fas fa-play"></i>
+            </button>
+            
+            <button id="nextTrack" class="music-btn" title="Próxima Música">
+                <i class="fas fa-step-forward"></i>
+            </button>
+            
+            <select id="trackSelector" class="track-selector">
+                <option value="0">Música 1</option>
+                <option value="1">Música 2</option>
+                <option value="2">Música 3</option>
+            </select>
+            
+            <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="50">
+        </div>
+        
+        <audio id="backgroundMusic" loop>
+    <source src="audio/track1.mp3" type="audio/mpeg">
+</audio>
+
+    </div>
+
+    <!-- ===== BOTÃO DE RETORNO ===== -->
+    <div class="return-button-container">
+        <a href="index.jsp" class="return-btn" title="Voltar ao Jogo">
+            <i class="fas fa-arrow-left"></i>
+            <span>Reiniciar Jogo</span>
+        </a>
+    </div>
+
+    <!-- ===== CABEÇALHO DO JOGO ===== -->
+    <header class="game-header">
+        <div class="header-content">
+            <h1 class="game-title">
+                <i class="fas fa-graduation-cap"></i>
+                Jogo Educativo - Formação de Palavras
+            </h1>
+            <p class="game-subtitle">Aprenda brincando com sílabas!</p>
+        </div>
+    </header>
+
+    <!-- ===== INFORMAÇÕES DO JOGO ===== -->
+    <section class="game-info">
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="info-label">Nível:</div>
+                <div class="info-value" id="currentLevel">1</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-label">Pontos:</div>
+                <div class="info-value" id="currentScore">0</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-label">Palavras:</div>
+                <div class="info-value" id="wordsCompleted">0</div>
+            </div>
+        </div>
+        
+        <!-- Cronômetro (aparece a partir do nível 3) -->
+        <div id="timerContainer" class="timer-container" style="display: none;">
+            <div class="timer-label">Tempo:</div>
+            <div class="timer-value" id="gameTimer">60s</div>
+        </div>
+    </section>
+
+    <!-- ===== ÁREA DE JOGO ===== -->
+    <main class="game-container">
+        <!-- Container das palavras para completar -->
+        <section class="words-section">
+            <h2 class="section-title">
+                <i class="fas fa-puzzle-piece"></i>
+                Complete as Palavras
+            </h2>
+            <div id="wordsContainer" class="words-container">
+                <!-- Palavras serão geradas dinamicamente pelo JavaScript -->
+            </div>
+        </section>
+
+        <!-- Container das sílabas disponíveis -->
+        <section class="syllables-section">
+            <h2 class="section-title">
+                <i class="fas fa-cubes"></i>
+                Sílabas Disponíveis
+            </h2>
+            <div id="syllablesContainer" class="syllables-container">
+                <!-- Sílabas serão geradas dinamicamente pelo JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== CONTROLES DO JOGO ===== -->
+    <section class="game-controls">
+        <button id="startGameBtn" class="game-btn primary">
+            <i class="fas fa-play"></i>
+            Iniciar Jogo
+        </button>
+        
+        <button id="resetGameBtn" class="game-btn secondary" style="display: none;">
+            <i class="fas fa-redo"></i>
+            Reiniciar
+        </button>
+        
+        
+        <button id="nextLevelBtn" class="game-btn success" style="display: none;">
+            <i class="fas fa-arrow-right"></i>
+            Próximo Nível
+        </button>
+        
+        <button id="hintBtn" class="game-btn info" style="display: none;">
+            <i class="fas fa-lightbulb"></i>
+            Dica (2)
+        </button>
+    </section>
+
+    <!-- ===== FEEDBACK E PROGRESSO ===== -->
+    <section class="game-feedback">
+        <div id="gameMessage" class="game-message">
+            <p>Clique em "Iniciar Jogo" para começar sua jornada de aprendizado!</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-label">PROGRESSO DO NÍVEL</div>
+            <div class="progress-bar">
+                <div id="levelProgress" class="progress-fill"></div>
+                <div id="progressText" class="progress-text">0%</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== MODAL DE FIM DE JOGO ===== -->
+    <div id="gameOverModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">
+                    <i class="fas fa-trophy"></i>
+                    Parabéns!
+                </h2>
+                <button id="closeModalBtn" class="modal-close">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <p id="modalMessage" class="modal-message">
+                    Você completou todos os níveis com sucesso!
+                </p>
+                
+                <div class="modal-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Pontuação Final:</div>
+                        <div class="stat-value" id="finalScore">0</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-label">Nível Alcançado:</div>
+                        <div class="stat-value" id="finalLevel">1</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-label">Palavras Completadas:</div>
+                        <div class="stat-value" id="finalWords">0</div>
+                    </div>
+                    
+                    <div id="finalTimeContainer" class="stat-item" style="display: none;">
+                        <div class="stat-label">Tempo Restante:</div>
+                        <div class="stat-value" id="finalTime">0s</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="playAgainBtn" class="game-btn primary">
+                    <i class="fas fa-redo"></i>
+                    Jogar Novamente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RODAPÉ ===== -->
+    <footer class="game-footer">
+        <div class="footer-content">
+            <div class="footer-text">
+                <p>&copy; 2025 - Jogo Educativo</p>
+                <p>Projeto Integrador - Técnico em Informática para Internet - SENAI</p>
+            </div>
+            
+            <!-- Logos das instituições -->
+            <div class="footer-logos">
+                <img src="img/ifroAri.jpeg" alt="IFRO Ariquemes" class="footer-logo" title="Instituto Federal de Rondônia - Campus Ariquemes">
+                <img src="img/ads_logo.png" alt="ADS Logo" class="footer-logo" title="Análise e Desenvolvimento de Sistemas">
+                <img src="img/ads2025.jpeg" alt="ADS 2025" class="footer-logo" title="Turma ADS 2025">
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== SCRIPTS ===== -->
+    <!-- Script do controlador de áudio -->
+    <script src="js/audio_controller.js"></script>
+    
+    <!-- Script principal do jogo educativo -->
+    <script src="js/educational_app.js"></script>
+    
+    <!-- Script de inicialização -->
+    <script>
+        // ===== INICIALIZAÇÃO DO PLAYER DE MÚSICA =====
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎵 Inicializando player de música do jogo...');
+            
+            // Configurar player de música
+            if (typeof AudioController !== 'undefined') {
+                const gameAudioController = new AudioController();
+                window.gameAudioController = gameAudioController;
+                console.log('✅ Player de música do jogo inicializado!');
+            }
+            
+            // Configurar botão de toggle do player
+            const musicToggle = document.getElementById('musicPlayerToggle');
+            const musicControls = document.getElementById('musicPlayerControls');
+            
+            if (musicToggle && musicControls) {
+                musicToggle.addEventListener('click', function() {
+                    musicControls.classList.toggle('show');
+                });
+                
+                // Fechar controles ao clicar fora
+                document.addEventListener('click', function(e) {
+                    if (!musicToggle.contains(e.target) && !musicControls.contains(e.target)) {
+                        musicControls.classList.remove('show');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
